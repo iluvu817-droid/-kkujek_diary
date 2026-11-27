@@ -133,7 +133,7 @@
     var ctx = {
       L: L, day: day, bits: bits, rnd: rnd, density: density, theme: theme,
       bodyText: bodyText, records: records, recStyle: recStyle, paper: paper,
-      bodyFont: day.font || defaultFont
+      bodyFont: day.font || defaultFont, key: key
     };
 
     if (theme === 'draw') buildDraw(ctx);
