@@ -569,7 +569,7 @@
       pv.appendChild(sheet);
       var box = $('#decoPv').clientWidth || 320;
       var s = Math.min(1, (box * 0.62) / L.W);
-      pv.style.transform = 'translateX(-50%) scale(' + s + ')';
+      pv.style.transform = 'scale(' + s + ')';
       sheet.style.boxShadow = '0 8px 22px -14px rgba(74,63,53,.8)';
     }
 

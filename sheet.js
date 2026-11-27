@@ -323,16 +323,17 @@
       if (!ids.length && ctx.day.autoDraw !== false) ids = ['star', 'heart'];
       var pool = ids.concat(KD.ORDER);
       var span = Math.max(70, bodyBottom - bodyTop - 12);
-      var n = 0, tries = 0;
-      while (n < want && tries < 40) {
-        tries++;
-        var side = n % 2 === 0 ? 'L' : 'R';
+      for (var n = 0; n < want; n++) {
+        var id = pool[n % pool.length];
         var size = 36 + Math.floor(rnd() * 14);
-        var dx0 = side === 'L' ? (5 + rnd() * 6) : (302 + rnd() * 4);
+        var side = n % 2 === 0 ? 'L' : 'R';
         var yy = bodyTop + 8 + span * (n + 0.5) / want + (rnd() * 14 - 7);
-        if (avatarRect && dx0 > 280 && yy < avatarRect.y + avatarRect.h + 8 && yy + size > avatarRect.y - 8) continue;
-        addDoodle(ctx, pool[n % pool.length], dx0, yy, size, rnd() * 30 - 15, 1);
-        n++;
+        if (side === 'R' && avatarRect && yy + size > avatarRect.y - 6) {
+          yy = Math.max(bodyTop + 2, avatarRect.y - size - 12);
+          if (yy < bodyTop + 2) side = 'L';
+        }
+        var xx = side === 'L' ? (5 + rnd() * 6) : (302 + rnd() * 4);
+        addDoodle(ctx, id, xx, yy, size, rnd() * 24 - 12, 1);
       }
       if (dense === 'rich') {
         for (var s2 = 0; s2 < 5; s2++) {
