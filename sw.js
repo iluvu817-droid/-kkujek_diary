@@ -1,8 +1,12 @@
-/* 끄적다꾸 service worker — 앱 껍데기를 캐시해서 오프라인에서도 열린다 */
-const CACHE = 'kkujek-v1';
+/* 끄적다꾸 v2 service worker — 앱 껍데기를 캐시해서 오프라인에서도 열린다 */
+const CACHE = 'kkujek-v2';
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './doodles.js',
+  './sheet.js',
+  './app.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
@@ -40,6 +44,22 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // 코드/스타일은 네트워크 우선 (새 버전이 바로 반영되게), 실패하면 캐시
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

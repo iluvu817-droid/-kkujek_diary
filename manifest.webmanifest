@@ -1,15 +1,15 @@
 {
   "name": "끄적다꾸 · 하루 다꾸 다이어리",
   "short_name": "끄적다꾸",
-  "description": "한 줄만 끄적이면 손그림 스티커가 자동으로 붙는 다꾸 다이어리. 하루 끝엔 영수증까지.",
+  "description": "한 줄만 끄적이면 손그림이 붙는 다꾸 다이어리. 다꾸·그림일기·매거진·몽글·빈티지 다섯 느낌과 오늘 기록까지.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FAF7F0",
-  "theme_color": "#FAF7F0",
+  "background_color": "#FAF5EC",
+  "theme_color": "#FAF5EC",
   "categories": ["lifestyle", "productivity"],
   "icons": [
     {
