@@ -842,7 +842,7 @@
       case 'stamp':
         d = el('div', 'it st');
         d.style.cssText = 'left:' + it.x + 'px;top:' + it.y + 'px;border:2.5px solid ' + it.color + ';color:' + it.color +
-          ';transform:rotate(' + it.rot + 'deg);';
+          ';transform:translate(-50%,-50%) rotate(' + it.rot + 'deg);';
         d.innerHTML = '<span>' + it.text + '</span>';
         return d;
       case 'barcode':
