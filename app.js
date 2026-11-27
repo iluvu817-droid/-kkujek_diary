@@ -663,9 +663,9 @@
     var html = panelHead('오늘 기록 모양') +
       '<div class="menu-list" id="shapeList">' +
       opts.map(function (o) {
-        return '<button class="menu-item" data-s="' + o[0] + '">' +
+        return '<button class="menu-item' + (day.recStyle === o[0] ? ' on' : '') + '" data-s="' + o[0] + '">' +
           '<span class="mi-ic">' + (o[0] === 'receipt' ? '🧾' : o[0] === 'row' ? '↔' : o[0] === 'column' ? '↕' : '📝') + '</span>' +
-          '<span><span class="mi-t">' + o[1] + (day.recStyle === o[0] ? ' ✓' : '') + '</span>' +
+          '<span><span class="mi-t">' + o[1] + '</span>' +
           '<div class="mi-s">' + o[2] + '</div></span></button>';
       }).join('') + '</div>' +
       '<p class="panel-note">일기 한 장 아래에 ' + (day.records.length ? day.records.length + '개의 기록이' : '기록이') + ' 붙어요. 기록은 위 버튼으로 언제든 추가할 수 있어.</p>';
@@ -746,12 +746,13 @@
       if (!b) return;
       var d = getDay(ui.date);
       var id = b.getAttribute('data-st');
+      var n = d.manual.length;
       d.manual.push({
         kind: 'sticker', id: id,
-        x: 10 + Math.round(Math.random() * 290),
-        y: 90 + Math.round(Math.random() * 260),
-        size: 36 + Math.round(Math.random() * 10),
-        rot: Math.round(Math.random() * 30 - 15)
+        x: 14,
+        y: 132 + (n % 4) * 46,
+        size: 38,
+        rot: Math.round(Math.random() * 20 - 10)
       });
       touch(d);
       closePanel();
@@ -1035,15 +1036,30 @@
     if (!sheetEl) return;
     var scale = sheetEl.getBoundingClientRect().width / 360;
     var el = e.target.closest('[data-mi]');
-    drag = { mi: mi, startX: e.clientX, startY: e.clientY, ox: day.manual[mi].x, oy: day.manual[mi].y, scale: scale, moved: false, el: el };
+    drag = { mi: mi, startX: e.clientX, startY: e.clientY, ox: day.manual[mi].x, oy: day.manual[mi].y, scale: scale, moved: false, el: el, timer: 0 };
     try { el.setPointerCapture(e.pointerId); } catch (err) { }
+    drag.timer = setTimeout(function () {
+      if (!drag || drag.moved) return;
+      var dd = getDay(ui.date);
+      if (!dd.manual[mi]) return;
+      if (confirm('이 스티커를 지울까요?')) {
+        dd.manual.splice(mi, 1);
+        drag = null;
+        touch(dd);
+        renderDay();
+        toast('스티커를 지웠어');
+      }
+    }, 650);
     e.preventDefault();
   }
   function sheetPointerMove(e) {
     if (!drag) return;
     var dx = (e.clientX - drag.startX) / drag.scale;
     var dy = (e.clientY - drag.startY) / drag.scale;
-    if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+    if (Math.abs(dx) + Math.abs(dy) > 2) {
+      if (!drag.moved) { clearTimeout(drag.timer); }
+      drag.moved = true;
+    }
     var day = getDay(ui.date);
     var m = day.manual[drag.mi];
     if (!m) return;
@@ -1054,20 +1070,10 @@
   }
   function sheetPointerUp(e) {
     if (!drag) return;
-    var wasMoved = drag.moved, mi = drag.mi;
+    clearTimeout(drag.timer);
+    var wasMoved = drag.moved;
     drag = null;
-    if (wasMoved) { touch(getDay(ui.date)); }
-    else {
-      // 탭 -> 지우기 확인
-      var day = getDay(ui.date);
-      if (day.manual[mi]) {
-        if (confirm('이 스티커를 지울까요?')) {
-          day.manual.splice(mi, 1);
-          touch(day);
-          renderDay();
-        }
-      }
-    }
+    if (wasMoved) touch(getDay(ui.date));
   }
 
   /* =========================================================

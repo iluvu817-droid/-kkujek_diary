@@ -142,6 +142,12 @@
     else if (theme === 'vintage') buildVintage(ctx);
     else buildDakku(ctx);
 
+    var stampText = ctx.day.stamp || (density === 'rich' && theme !== 'mong' ? '생존 완료!' : '');
+    if (stampText) {
+      addStamp(ctx, stampText, W - 62, ctx.bottom + 10, -8);
+      ctx.bottom += 34;
+    }
+
     L.H = Math.max(320, Math.ceil(ctx.bottom + 20));
     return L;
   }
@@ -347,10 +353,6 @@
 
     if (avatarRect) addAvatar(ctx, pk, avatarRect.x, avatarRect.y, avatarRect.w, avatarRect.h, 3, bits.m + '.' + bits.dd);
 
-    // 도장
-    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 244, bodyBottom - 6, -7);
-    else if (dense === 'rich') addStamp(ctx, '생존 완료!', 244, bodyBottom - 6, -7);
-
     // 수동 스티커
     addManual(ctx);
 
@@ -361,9 +363,8 @@
       x: 54, y: fy + 6, w: 150, lines: ['TOTAL ' + ctx.records.length + ' · ' + (ctx.bodyText.trim() ? '한 장' : '비어 있음')],
       size: 9, lh: 14, font: 'mono', color: '#9C8B78', ls: 0.6
     });
-    addText(ctx, { x: 196, y: fy + 6, w: 110, lines: ['끄적다꾸'], size: 10, lh: 14, align: 'right', color: '#B4A794' });
+    addText(ctx, { x: 196, y: fy + 6, w: 110, lines: ['끄적다꾸 · No.' + (hashStr(ctx.key) % 900 + 100)], size: 9.5, lh: 14, align: 'right', color: '#B4A794' });
     addBarcode(ctx, 54, fy + 22, 112, 16, '#4A3F35');
-    addText(ctx, { x: 196, y: fy + 24, w: 110, lines: ['No. ' + (hashStr(ctx.key) % 900 + 100)], size: 8.5, lh: 12, font: 'mono', align: 'right', color: '#A79785' });
 
     ctx.bottom = fy + 46;
   }
@@ -429,7 +430,6 @@
       addDoodle(ctx, 'cloud', 300, 96, 36, 6, 1);
       if (dense === 'rich') addDoodle(ctx, 'flower', 8, ctx.bottom - 90, 34, 8, 1);
     }
-    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 20, ctx.bottom - 30, -8);
     addManual(ctx);
 
     var fy = ctx.bottom + 16;
@@ -472,7 +472,6 @@
     if (!lines) {
       ctx.bottom = bodyTop + emptyBlock(ctx, 54, bodyTop, 252, {}) + 6;
     } else {
-      addText(ctx, { x: 50, y: bodyTop - 12, w: 24, lines: ['“'], size: 40, lh: 42, font: 'display', color: '#C9B79B' });
       addText(ctx, { x: 54, y: bodyTop, w: 248, lines: lines, size: 13.5, lh: 21.5, font: ctx.bodyFont, color: '#332E29' });
       ctx.bottom = bodyTop + lines.length * 21.5;
     }
@@ -488,7 +487,6 @@
       addDoodle(ctx, 'sparkle', 10, 150, 30, 0, 1);
       addDoodle(ctx, 'star', 320, bodyTop + 20, 26, 10, 1);
     }
-    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 20, ctx.bottom - 24, -6);
     addManual(ctx);
 
     var fy = ctx.bottom + 18;
@@ -536,7 +534,6 @@
         addDoodle(ctx, 'heart', 320, ctx.bottom - 90, 22, 10, 0.9);
       }
     }
-    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 24, ctx.bottom + 40, -7, '#A4667F');
     addManual(ctx);
 
     var fy = ctx.bottom + 78;
@@ -590,7 +587,6 @@
       addDoodle(ctx, 'leaf', 12, ctx.bottom - 130, 30, -6, 0.9);
       addDoodle(ctx, 'cat', 322, bodyTop + 40, 30, 8, 0.9);
     }
-    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 24, ctx.bottom - 16, -6, '#9C6B4F');
     addManual(ctx);
 
     var fy = ctx.bottom + 20;
@@ -638,7 +634,7 @@
     var rw = Math.min(w, 226);
     x = x + Math.round((w - rw) / 2);
     w = rw;
-    var h = 54 + n * 20 + 38;
+    var h = 54 + n * 20 + 50;
     var d = receiptPath(w, h);
     var paperFill = ctx.theme === 'mong' ? 'rgba(255,255,255,.82)' : (ctx.theme === 'vintage' ? '#F6ECD9' : '#FBF6EA');
     addPath(ctx, { x: x, y: y, w: w, h: h, d: d, fill: paperFill, stroke: '#D6C4A6', sw: 1.3 });
@@ -656,9 +652,9 @@
       addText(ctx, { x: x + 52, y: ry - 1, w: w - 90, lines: [r.label || '기록'], size: 12, lh: 15, color: '#3B322B' });
       addDoodle(ctx, recIcon(r.tone), x + w - 30, ry - 4, 18, 0, 1);
     });
-    addLine(ctx, { x1: x + 12, y1: y + h - 32, x2: x + w - 12, y2: y + h - 32, color: '#C9B79B', dash: [3, 3], sw: 1 });
-    addText(ctx, { x: x + 12, y: y + h - 28, w: w - 24, lines: ['TOTAL  ' + n + ' 건'], size: 9, lh: 12, font: 'mono', color: '#6B5B4C', ls: 1.2 });
-    addText(ctx, { x: x + 12, y: y + h - 14, w: w - 24, lines: ['오늘도 수고했어요'], size: 8.5, lh: 11, font: 'mono', align: 'center', color: '#A79785' });
+    addLine(ctx, { x1: x + 12, y1: y + h - 42, x2: x + w - 12, y2: y + h - 42, color: '#C9B79B', dash: [3, 3], sw: 1 });
+    addText(ctx, { x: x + 12, y: y + h - 38, w: w - 24, lines: ['TOTAL  ' + n + ' 건'], size: 9, lh: 12, font: 'mono', color: '#6B5B4C', ls: 1.2 });
+    addText(ctx, { x: x + 12, y: y + h - 22, w: w - 24, lines: ['오늘도 수고했어요'], size: 8.5, lh: 12, font: 'mono', align: 'center', color: '#A79785' });
     return y + h;
   }
 

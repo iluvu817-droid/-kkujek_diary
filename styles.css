@@ -247,7 +247,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 }
 .m-cell.void { background: transparent; border-color: transparent; }
 .m-cell:active { transform: scale(.95); }
-.m-cell .n { font-family: var(--f-ui); font-size: 10px; color: #8B7A69; }
+.m-cell .n { font-family: var(--f-ui); font-size: 11px; color: #8B7A69; }
 .m-cell.sun .n { color: #C97F7F; }
 .m-cell.sat .n { color: #7F94C9; }
 .m-cell.today { border-color: var(--ink); background: #FFF8E4; }
@@ -448,6 +448,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .menu-item .mi-t { font-size: 14.5px; }
 .menu-item .mi-s { font-family: var(--f-ui); font-size: 10.5px; color: var(--faint); margin-top: 1px; }
 .menu-item:active { transform: scale(.99); }
+.menu-item.on { border-color: #D9B24A; background: #FFFBEC; box-shadow: 0 0 0 2px rgba(251, 226, 142, .6); }
 .menu-item.danger .mi-t { color: #B4675F; }
 
 /* 토스트 */
