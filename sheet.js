@@ -328,7 +328,7 @@
         tries++;
         var side = n % 2 === 0 ? 'L' : 'R';
         var size = 36 + Math.floor(rnd() * 14);
-        var dx0 = side === 'L' ? (2 + rnd() * 8) : (302 + rnd() * 4);
+        var dx0 = side === 'L' ? (5 + rnd() * 6) : (302 + rnd() * 4);
         var yy = bodyTop + 8 + span * (n + 0.5) / want + (rnd() * 14 - 7);
         if (avatarRect && dx0 > 280 && yy < avatarRect.y + avatarRect.h + 8 && yy + size > avatarRect.y - 8) continue;
         addDoodle(ctx, pool[n % pool.length], dx0, yy, size, rnd() * 30 - 15, 1);
@@ -447,7 +447,7 @@
 
     addLine(ctx, { x1: 54, y1: 18, x2: 306, y2: 18, color: '#4A3F35', sw: 1.6 });
     addText(ctx, { x: 54, y: 22, w: 200, lines: ['KKUJEK  DAILY'], size: 8.5, lh: 12, font: 'display', ls: 2.6, color: '#6B5B4C' });
-    addText(ctx, { x: 246, y: 22, w: 60, lines: ['NO. ' + (hashStr(ctx.key) % 900 + 100)], size: 8.5, lh: 12, font: 'display', align: 'right', ls: 1.2, color: '#8B7A69' });
+    addText(ctx, { x: 176, y: 22, w: 70, lines: ['NO. ' + (hashStr(ctx.key) % 900 + 100)], size: 8.5, lh: 12, font: 'display', align: 'right', ls: 1.2, color: '#8B7A69' });
 
     addText(ctx, { x: 50, y: 34, w: 120, lines: [String(bits.dd)], size: 78, lh: 82, font: 'display', weight: 700, color: '#2F2A26' });
     addText(ctx, { x: 152, y: 62, w: 120, lines: [bits.en.toUpperCase()], size: 11, lh: 16, font: 'display', ls: 2.2, color: '#4A3F35' });
@@ -729,16 +729,26 @@
      ========================================================= */
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
 
+  function barRand(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   function barcodeSVG(w, h, color, seed) {
-    var n = Math.max(14, Math.round(w / 2.4));
+    var n = Math.max(16, Math.round(w / 2.2));
     var step = w / n;
-    var s = seed >>> 0;
+    var r = barRand(seed);
     var rects = '';
     for (var i = 0; i < n; i++) {
-      s = (s * 1103515245 + 12345) >>> 0;
-      var wide = (s >> 7) & 1;
-      if (((s >> 3) & 3) === 0) continue;
-      var bw = step * (wide ? 0.66 : 0.34);
+      var rv = r();
+      var wide = rv > 0.62;
+      if (rv < 0.16) continue;
+      var bw = step * (wide ? 0.74 : 0.36);
       rects += '<rect x="' + (i * step).toFixed(2) + '" y="0" width="' + bw.toFixed(2) + '" height="' + h + '" fill="' + color + '"/>';
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + rects + '</svg>';
@@ -980,15 +990,14 @@
     }
     if (it.t === 'barcode') {
       c.translate(it.x, it.y);
-      var n = Math.max(14, Math.round(it.w / 2.4));
+      var n = Math.max(16, Math.round(it.w / 2.2));
       var step = it.w / n;
-      var s = hashStr(it.x + ':' + it.y + ':' + it.w);
+      var rr = barRand(hashStr(it.x + ':' + it.y + ':' + it.w));
       c.fillStyle = it.color;
       for (var bi = 0; bi < n; bi++) {
-        s = (s * 1103515245 + 12345) >>> 0;
-        var wide = (s >> 7) & 1;
-        if (((s >> 3) & 3) === 0) continue;
-        c.fillRect(bi * step, 0, step * (wide ? 0.66 : 0.34), it.h);
+        var rv2 = rr();
+        if (rv2 < 0.16) continue;
+        c.fillRect(bi * step, 0, step * (rv2 > 0.62 ? 0.74 : 0.36), it.h);
       }
       c.restore(); return;
     }
