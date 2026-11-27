@@ -708,6 +708,7 @@
     var n = ctx.records.length;
     var h = 26 + n * 32;
     var midX = x + 24;
+    addBox(ctx, { x: x - 6, y: y - 10, w: w + 12, h: h + 10, r: 8, fill: 'rgba(255,255,255,.62)', stroke: '#E6DCC8', sw: 1.1 });
     addText(ctx, { x: x, y: y, w: w, lines: ['오늘 기록'], size: 11.5, lh: 15, color: '#6B5B4C', weight: 700 });
     addLine(ctx, { x1: midX, y1: y + 22, x2: midX, y2: y + 22 + n * 32 - 10, color: '#D9CBB2', dash: [2, 3], sw: 1.4 });
     ctx.records.forEach(function (r, i) {
