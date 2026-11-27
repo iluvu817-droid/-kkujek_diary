@@ -237,7 +237,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .month-head { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 8px; }
 .month-head .m { font-size: 16.5px; font-weight: 700; }
 .month-head .nav { width: 32px; height: 32px; border-radius: 10px; background: #F1E8D7; display: grid; place-items: center; font-size: 13px; }
-.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; grid-auto-rows: 60px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 20px; grid-auto-rows: 60px; gap: 4px; }
 .m-dow { font-family: var(--f-ui); font-size: 10px; color: var(--faint); text-align: center; padding: 3px 0; }
 .m-dow.sun { color: #C97F7F; }
 .m-dow.sat { color: #7F94C9; }
