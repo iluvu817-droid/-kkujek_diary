@@ -218,6 +218,30 @@
     });
   }
 
+  function emptyBlock(ctx, x, y, w, opts) {
+    opts = opts || {};
+    var h = 126;
+    addBox(ctx, {
+      x: x, y: y, w: w, h: h, r: 12, fill: opts.fill || 'rgba(255,255,255,.66)',
+      stroke: opts.stroke || '#DCCFB8', dash: [4, 4], sw: 1.3
+    });
+    addText(ctx, {
+      x: x, y: y + 20, w: w, lines: ['오늘의 첫 끄적'], size: 16, lh: 22,
+      align: 'center', font: 'round', color: '#8B7A69'
+    });
+    addText(ctx, {
+      x: x, y: y + 46, w: w, lines: ['한 줄만 써도 다꾸가 시작돼요'], size: 12, lh: 18,
+      align: 'center', color: '#A79785'
+    });
+    addText(ctx, {
+      x: x, y: y + 66, w: w, lines: ['아래 ✏️ 쓰기를 눌러봐'], size: 11, lh: 18,
+      align: 'center', color: '#B4A794', op: 0.95
+    });
+    addDoodle(ctx, 'pencil', x + 16, y + 56, 36, -10, 0.95);
+    addDoodle(ctx, 'rabbit', x + w - 54, y + 52, 38, 8, 0.95);
+    return h;
+  }
+
   /* =========================================================
      다꾸
      ========================================================= */
@@ -241,13 +265,12 @@
       align: 'right', color: '#8B7A69'
     });
 
-    var y = 76;
+    var y = 78;
     var bodyTop = y;
-    var lines = bodyLinesFor(ctx, 15, ctx.bodyFont, 400, 238);
+    var lines = bodyLinesFor(ctx, 15, ctx.bodyFont, 400, 230);
 
     if (!lines) {
-      emptyHint(ctx, 22, y + 6, 240, '#B4A794');
-      y += 66;
+      y += emptyBlock(ctx, 40, y, 280, {}) + 10;
     } else {
       // 1~2줄씩 묶어 블록 만들기
       var blocks = [];
@@ -266,15 +289,15 @@
         var h = bl.length * lh + 10;
         var col = palette[Math.floor(rnd() * palette.length)];
         if (kind < 0.5) {
-          addBox(ctx, { x: 52, y: y, w: 256, h: h, r: 3, fill: col, op: 0.72, rot: (rnd() * 1.6 - 0.8) });
+          addBox(ctx, { x: 50, y: y, w: 248, h: h, r: 3, fill: col, op: 0.72, rot: (rnd() * 1.6 - 0.8) });
         } else if (kind < 0.8) {
-          addBox(ctx, { x: 52, y: y, w: 256, h: h, r: 3, fill: '#FFFDF7', stroke: '#D9CBB2', sw: 1.4, shadow: true, rot: (rnd() * 1.2 - 0.6) });
-          addTape(ctx, { x: 60 + rnd() * 40, y: y - 7, w: 34, h: 12, rot: rnd() * 10 - 5, fill: pick(rnd, ['#F7D6A8', '#CFE3D4', '#E4D3EA']), pattern: 'stripe' });
+          addBox(ctx, { x: 50, y: y, w: 248, h: h, r: 3, fill: '#FFFDF7', stroke: '#D9CBB2', sw: 1.4, shadow: true, rot: (rnd() * 1.2 - 0.6) });
+          addTape(ctx, { x: 58 + rnd() * 40, y: y - 7, w: 34, h: 12, rot: rnd() * 10 - 5, fill: pick(rnd, ['#F7D6A8', '#CFE3D4', '#E4D3EA']), pattern: 'stripe' });
         } else if (kind < 0.92) {
-          addBox(ctx, { x: 52, y: y, w: 256, h: h, r: 4, fill: '#EFE1C9', stroke: '#DCC9A6', sw: 1.2, rot: (rnd() * 1 - 0.5) });
+          addBox(ctx, { x: 50, y: y, w: 248, h: h, r: 4, fill: '#EFE1C9', stroke: '#DCC9A6', sw: 1.2, rot: (rnd() * 1 - 0.5) });
         }
         addText(ctx, {
-          x: 62, y: y + 5, w: 236, lines: bl, size: 15, lh: lh, color: '#4A3F35', font: ctx.bodyFont
+          x: 58, y: y + 5, w: 232, lines: bl, size: 15, lh: lh, color: '#4A3F35', font: ctx.bodyFont
         });
         y += h + 8;
       });
@@ -287,44 +310,45 @@
       y = placeRecords(ctx, 54, y, 252, ctx.recStyle, 'dakku') + 14;
     }
 
+    // 작은 인물 자리 먼저 잡기
+    var avatarRect = null, pk = ctx.day.avatar || 'bob';
+    if (dense !== 'none' && dense !== 'clean') {
+      avatarRect = { x: 302, y: Math.max(bodyTop + 8, bodyBottom - 86), w: 52, h: 66 };
+    }
+
     // 장식: 자동 그림
     if (dense !== 'none') {
-      var want = { clean: 2, normal: 3, rich: 6 }[dense] || 3;
+      var want = { clean: 2, normal: 3, rich: 5 }[dense] || 3;
       var ids = ctx.day.autoDraw === false ? [] : KD.match(ctx.bodyText, 6);
       if (!ids.length && ctx.day.autoDraw !== false) ids = ['star', 'heart'];
       var pool = ids.concat(KD.ORDER);
-      var span = Math.max(60, bodyBottom - bodyTop);
-      var used = 0;
-      for (var k = 0; k < want; k++) {
-        var id = pool[k % pool.length];
-        var side = k % 2 === 0 ? 'L' : 'R';
-        var size = 38 + Math.floor(rnd() * 16);
-        var x = side === 'L' ? (2 + rnd() * 12) : (300 + rnd() * 10);
-        var yy = bodyTop + 6 + (span - 20) * (k + 0.5) / want + (rnd() * 16 - 8);
-        addDoodle(ctx, id, x, yy, size, rnd() * 30 - 15, 1);
-        used++;
+      var span = Math.max(70, bodyBottom - bodyTop - 12);
+      var n = 0, tries = 0;
+      while (n < want && tries < 40) {
+        tries++;
+        var side = n % 2 === 0 ? 'L' : 'R';
+        var size = 36 + Math.floor(rnd() * 14);
+        var dx0 = side === 'L' ? (2 + rnd() * 8) : (302 + rnd() * 4);
+        var yy = bodyTop + 8 + span * (n + 0.5) / want + (rnd() * 14 - 7);
+        if (avatarRect && dx0 > 280 && yy < avatarRect.y + avatarRect.h + 8 && yy + size > avatarRect.y - 8) continue;
+        addDoodle(ctx, pool[n % pool.length], dx0, yy, size, rnd() * 30 - 15, 1);
+        n++;
       }
-      // 작은 반짝이
       if (dense === 'rich') {
-        for (var s = 0; s < 5; s++) {
+        for (var s2 = 0; s2 < 5; s2++) {
           addDot(ctx, {
-            x: 50 + rnd() * 254, y: bodyTop + rnd() * span, r: 1.6 + rnd() * 1.4,
+            x: 46 + rnd() * 250, y: bodyTop + rnd() * span, r: 1.6 + rnd() * 1.4,
             color: pick(rnd, ['#F7D06B', '#E3B7C0', '#A9C6E0']), op: 0.9
           });
         }
       }
     }
 
-    // 작은 인물 폴라로이드
-    if (dense !== 'none' && dense !== 'clean') {
-      var pk = ctx.day.avatar || 'bob';
-      var py = Math.min(bodyBottom - 40, bodyTop + 150 + rnd() * 60);
-      addAvatar(ctx, pk, 286, Math.max(bodyTop + 20, py), 58, 74, 3, bits.m + '.' + bits.dd);
-    }
+    if (avatarRect) addAvatar(ctx, pk, avatarRect.x, avatarRect.y, avatarRect.w, avatarRect.h, 3, bits.m + '.' + bits.dd);
 
     // 도장
-    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 16, bodyBottom - 46, -9);
-    else if (dense === 'rich') addStamp(ctx, '생존 완료!', 14, bodyBottom - 46, -9);
+    if (ctx.day.stamp) addStamp(ctx, ctx.day.stamp, 244, bodyBottom - 6, -7);
+    else if (dense === 'rich') addStamp(ctx, '생존 완료!', 244, bodyBottom - 6, -7);
 
     // 수동 스티커
     addManual(ctx);
@@ -379,8 +403,7 @@
     var lines = bodyLinesFor(ctx, 14.5, ctx.bodyFont, 400, 228);
     var lh = 24;
     if (!lines) {
-      emptyHint(ctx, 60, bodyTop + 4, 236);
-      ctx.bottom = bodyTop + 78;
+      ctx.bottom = bodyTop + emptyBlock(ctx, 56, bodyTop, 248, {}) + 6;
     } else {
       var bh = lines.length * lh + 8;
       // 격자
@@ -446,8 +469,7 @@
     var bodyTop = 168;
     var lines = bodyLinesFor(ctx, 13.5, ctx.bodyFont, 400, 244);
     if (!lines) {
-      emptyHint(ctx, 56, bodyTop + 2, 240);
-      ctx.bottom = bodyTop + 74;
+      ctx.bottom = bodyTop + emptyBlock(ctx, 54, bodyTop, 252, {}) + 6;
     } else {
       addText(ctx, { x: 50, y: bodyTop - 12, w: 24, lines: ['“'], size: 40, lh: 42, font: 'display', color: '#C9B79B' });
       addText(ctx, { x: 54, y: bodyTop, w: 248, lines: lines, size: 13.5, lh: 21.5, font: ctx.bodyFont, color: '#332E29' });
@@ -482,18 +504,16 @@
     var L = ctx.L, rnd = ctx.rnd, bits = ctx.bits, dense = ctx.density;
     var mood = moodOf(ctx.day.mood);
 
-    addDoodle(ctx, 'cloud', 8, 26, 44, -4, 0.85);
+    addDoodle(ctx, 'cloud', 4, 14, 38, -4, 0.85);
     addDoodle(ctx, 'cloud', 300, 120, 40, 4, 0.8);
-    addText(ctx, { x: 26, y: 34, w: 200, lines: ['Nov ' + bits.dd], size: 30, lh: 34, font: 'pen', color: '#7E6A8E' });
-    addText(ctx, { x: 28, y: 70, w: 220, lines: [bits.kor + ' · ' + mood.e + ' ' + mood.label], size: 11.5, lh: 16, color: '#8C7A96' });
+    addText(ctx, { x: 30, y: 30, w: 200, lines: ['Nov ' + bits.dd], size: 30, lh: 34, font: 'pen', color: '#7E6A8E' });
+    addText(ctx, { x: 32, y: 66, w: 220, lines: [bits.kor + ' · ' + mood.e + ' ' + mood.label], size: 11.5, lh: 16, color: '#8C7A96' });
     addDoodle(ctx, 'heart', 316, 42, 24, 12, 0.9);
 
     var bodyTop = 100;
     var lines = bodyLinesFor(ctx, 14.5, ctx.bodyFont, 400, 230);
     if (!lines) {
-      addBox(ctx, { x: 30, y: bodyTop, w: 300, h: 66, r: 16, fill: 'rgba(255,255,255,0.58)' });
-      emptyHint(ctx, 44, bodyTop + 10, 240, '#A895AF');
-      ctx.bottom = bodyTop + 74;
+      ctx.bottom = bodyTop + emptyBlock(ctx, 30, bodyTop, 300, { fill: 'rgba(255,255,255,0.58)', stroke: '#E3D6E8' }) + 8;
     } else {
       addBox(ctx, { x: 30, y: bodyTop - 6, w: 300, h: lines.length * 23 + 20, r: 16, fill: 'rgba(255,255,255,0.62)' });
       addText(ctx, { x: 44, y: bodyTop + 4, w: 272, lines: lines, size: 14.5, lh: 23, color: '#554766', font: ctx.bodyFont });
@@ -540,9 +560,9 @@
     addText(ctx, { x: sx + 6, y: sy + sh - 20, w: sw - 12, lines: ['끄적다꾸 60'], size: 7, lh: 10, align: 'center', color: '#8B7A69', font: 'mono' });
 
     // 소인
-    addBox(ctx, { x: 236, y: 44, w: 62, h: 62, r: 31, fill: 'none', stroke: '#A99374', sw: 1.4, dash: [2, 3], rot: -8 });
-    addText(ctx, { x: 236, y: 56, w: 62, lines: [bits.mm + '.' + bits.ddp], size: 13, lh: 16, align: 'center', color: '#8B7A69', font: 'mono', rot: -8 });
-    addText(ctx, { x: 236, y: 74, w: 62, lines: ['2026'], size: 8, lh: 10, align: 'center', color: '#A99374', font: 'mono', rot: -8 });
+    addBox(ctx, { x: 196, y: 52, w: 58, h: 58, r: 29, fill: 'none', stroke: '#A99374', sw: 1.4, dash: [2, 3], rot: -8 });
+    addText(ctx, { x: 196, y: 62, w: 58, lines: [bits.mm + '.' + bits.ddp], size: 13, lh: 16, align: 'center', color: '#8B7A69', font: 'mono', rot: -8 });
+    addText(ctx, { x: 196, y: 80, w: 58, lines: ['2026'], size: 8, lh: 10, align: 'center', color: '#A99374', font: 'mono', rot: -8 });
 
     addText(ctx, { x: 20, y: 22, w: 210, lines: [bits.en], size: 28, lh: 32, font: 'pen', color: '#6B5745' });
     addText(ctx, { x: 22, y: 56, w: 210, lines: [bits.y + '. ' + bits.mm + '. ' + bits.ddp + '  ' + bits.kor], size: 9.5, lh: 14, font: 'mono', color: '#8B7A69' });
@@ -552,8 +572,7 @@
     var bodyTop = 110;
     var lines = bodyLinesFor(ctx, 12.5, ctx.bodyFont, 400, 240);
     if (!lines) {
-      emptyHint(ctx, 22, bodyTop + 4, 236, '#A99478');
-      ctx.bottom = bodyTop + 70;
+      ctx.bottom = bodyTop + emptyBlock(ctx, 22, bodyTop, 300, { fill: '#F1E5D2', stroke: '#C9B79B' }) + 6;
     } else {
       addText(ctx, { x: 22, y: bodyTop, w: 248, lines: lines, size: 12.5, lh: 20, font: ctx.bodyFont, color: '#4A3F35' });
       ctx.bottom = bodyTop + lines.length * 20;
@@ -617,7 +636,8 @@
     var n = ctx.records.length;
     var h = 54 + n * 20 + 38;
     var d = receiptPath(w, h);
-    addPath(ctx, { x: x, y: y, w: w, h: h, d: d, fill: '#FBF6EA', stroke: '#E0D3BA', sw: 1 });
+    var paperFill = ctx.theme === 'mong' ? 'rgba(255,255,255,.82)' : (ctx.theme === 'vintage' ? '#F6ECD9' : '#FBF6EA');
+    addPath(ctx, { x: x, y: y, w: w, h: h, d: d, fill: paperFill, stroke: '#E0D3BA', sw: 1 });
     addTape(ctx, { x: x + 14, y: y - 7, w: 44, h: 14, rot: -4, fill: '#CFE3D4', pattern: 'stripe' });
     addText(ctx, { x: x, y: y + 14, w: w, lines: ['TODAY RECEIPT'], size: 9.5, lh: 12, font: 'mono', align: 'center', color: '#6B5B4C', ls: 3 });
     var bits = ctx.bits;
