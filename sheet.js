@@ -324,12 +324,12 @@
 
     // 작은 인물 자리 먼저 잡기
     var avatarRect = null, pk = ctx.day.avatar || 'bob';
-    if (dense !== 'none' && dense !== 'clean') {
+    if (dense !== 'none' && dense !== 'clean' && lines) {
       avatarRect = { x: 302, y: Math.max(bodyTop + 8, bodyBottom - 86), w: 52, h: 66 };
     }
 
-    // 장식: 자동 그림
-    if (dense !== 'none') {
+    // 장식: 자동 그림 (본문이 있을 때만)
+    if (dense !== 'none' && lines) {
       var want = { clean: 2, normal: 3, rich: 5 }[dense] || 3;
       var ids = ctx.day.autoDraw === false ? [] : KD.match(ctx.bodyText, 6);
       if (!ids.length && ctx.day.autoDraw !== false) ids = ['star', 'heart'];
