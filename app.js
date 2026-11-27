@@ -30,7 +30,7 @@
   function blank() {
     return {
       body: '', mood: 'happy', theme: 'dakku', density: 'normal', paper: 'grid',
-      font: '', autoDraw: true, avatar: 'bob', recStyle: 'receipt',
+      font: '', weather: '', autoDraw: true, avatar: 'bob', recStyle: 'receipt',
       records: [], manual: [], stamp: '', reroll: 0, updatedAt: 0
     };
   }
@@ -74,6 +74,7 @@
     if (raw.density) d.density = raw.density;
     if (raw.paper) d.paper = raw.paper;
     if (raw.font) d.font = raw.font;
+    if (raw.weather) d.weather = raw.weather;
     if (raw.autoDraw === false) d.autoDraw = false;
     if (raw.avatar) d.avatar = raw.avatar;
     if (raw.recStyle) d.recStyle = raw.recStyle;
@@ -821,6 +822,7 @@
       '<span class="write-date">' + (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 ' + WEEK[dd.getDay()] + '요일</span>' +
       '<button class="panel-close" data-x aria-label="닫기">✕</button></div>' +
       '<div class="write-moods" id="wMoods"></div>' +
+      '<div class="write-moods" id="wWeather"></div>' +
       '<textarea class="write-area" id="wArea" placeholder="오늘은 어땠어?&#10;한 줄만 끄적여도 좋아." style="font-family:\'' + themeFont + '\', Gaegu, sans-serif"></textarea>' +
       '<div class="write-tools"><span class="write-count" id="wCount">0자</span>' +
       '<span class="write-count">줄바꿈으로 끊으면 메모가 나뉘어요</span></div>' +
@@ -839,6 +841,17 @@
       var b = e.target.closest('[data-m]');
       if (!b) return;
       $all('.mood-btn', moods).forEach(function (c) { c.classList.toggle('on', c === b); });
+    });
+
+    var wrow = $('#wWeather');
+    var wopts = [['', '날씨 그냥'], ['sun', '☀️ 맑음'], ['cloud', '☁️ 흐림'], ['rain', '☂️ 비']];
+    wrow.innerHTML = wopts.map(function (w) {
+      return '<button class="mood-btn' + ((day.weather || '') === w[0] ? ' on' : '') + '" data-wx="' + w[0] + '">' + w[1] + '</button>';
+    }).join('');
+    wrow.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wx]');
+      if (!b) return;
+      $all('.mood-btn', wrow).forEach(function (c) { c.classList.toggle('on', c === b); });
     });
 
     var sugWords = ['커피', '버스', '자전거', '화분', '알람', '빨래', '청소', '찌개', '김밥', '와인', '약', '동전', '등산', '쿠키', '운동', '아기'];
@@ -880,6 +893,8 @@
       d.body = area.value.replace(/\n{3,}/g, '\n\n');
       var on = $('.mood-btn.on', moods);
       if (on) d.mood = on.getAttribute('data-m');
+      var wx = $('#wWeather .mood-btn.on');
+      d.weather = wx ? wx.getAttribute('data-wx') : '';
       touch(d);
       closePanel();
       renderDay();

@@ -34,6 +34,12 @@
     { id: 'angry', e: '😤', label: '화남' }
   ];
 
+  var WEATHER = {
+    sun: { label: '맑음', icon: 'sun' },
+    cloud: { label: '흐림', icon: 'cloud' },
+    rain: { label: '비', icon: 'umbrella' }
+  };
+
   function moodOf(id) {
     for (var i = 0; i < MOODS.length; i++) if (MOODS[i].id === id) return MOODS[i];
     return MOODS[1];
@@ -382,10 +388,16 @@
       x: 258, y: 14, w: 48, lines: [bits.mm + '.' + bits.ddp], size: 12, lh: 26, font: 'mono', align: 'center', color: '#4A3F35'
     });
 
-    // 기분 바
+    // 날씨 · 기분 바
+    var wt = WEATHER[ctx.day.weather];
     addBox(ctx, { x: 54, y: 46, w: 252, h: 24, r: 12, fill: '#EFE7D8' });
-    addEmoji(ctx, mood.e, 60, 49, 15);
-    addText(ctx, { x: 82, y: 47, w: 200, lines: ['오늘의 기분 · ' + mood.label + '  |  ' + bits.kor], size: 11.5, lh: 22, color: '#6B5B4C' });
+    if (wt) {
+      addDoodle(ctx, wt.icon, 58, 48, 20, 0, 1);
+      addText(ctx, { x: 84, y: 47, w: 200, lines: ['오늘의 날씨 · ' + wt.label + '  |  ' + bits.kor], size: 11.5, lh: 22, color: '#6B5B4C' });
+    } else {
+      addEmoji(ctx, mood.e, 60, 49, 15);
+      addText(ctx, { x: 82, y: 47, w: 200, lines: ['오늘의 기분 · ' + mood.label + '  |  ' + bits.kor], size: 11.5, lh: 22, color: '#6B5B4C' });
+    }
 
     // 그림칸
     var frameY = 76, frameH = 108;
@@ -564,10 +576,19 @@
 
     addText(ctx, { x: 20, y: 22, w: 210, lines: [bits.en], size: 28, lh: 32, font: 'pen', color: '#6B5745' });
     addText(ctx, { x: 22, y: 56, w: 210, lines: [bits.y + '. ' + bits.mm + '. ' + bits.ddp + '  ' + bits.kor], size: 9.5, lh: 14, font: 'mono', color: '#8B7A69' });
-    addText(ctx, { x: 22, y: 72, w: 210, lines: ['오늘의 기분 · ' + mood.label], size: 9.5, lh: 14, font: 'mono', color: '#8B7A69' });
-    addLine(ctx, { x1: 20, y1: 96, x2: 340, y2: 96, color: '#B9A184', dash: [2, 3], sw: 1.2 });
+    if (ctx.records.length) {
+      addText(ctx, { x: 22, y: 68, w: 160, lines: ['CHECK LIST'], size: 8, lh: 11, font: 'mono', color: '#8B7A69', ls: 1.6 });
+      ctx.records.slice(0, 3).forEach(function (r, i) {
+        var cx = 22 + i * 66;
+        addBox(ctx, { x: cx, y: 81, w: 62, h: 15, r: 1, fill: 'none', stroke: '#B9A184', sw: 1 });
+        addText(ctx, { x: cx + 3, y: 81, w: 56, lines: ['✓ ' + String(r.label || '').slice(0, 4)], size: 8.5, lh: 15, font: 'mono', color: '#6B5745' });
+      });
+    } else {
+      addText(ctx, { x: 22, y: 72, w: 210, lines: ['오늘의 기분 · ' + mood.label], size: 9.5, lh: 14, font: 'mono', color: '#8B7A69' });
+    }
+    addLine(ctx, { x1: 20, y1: 106, x2: 340, y2: 106, color: '#B9A184', dash: [2, 3], sw: 1.2 });
 
-    var bodyTop = 110;
+    var bodyTop = 118;
     var lines = bodyLinesFor(ctx, 12.5, ctx.bodyFont, 400, 240);
     if (!lines) {
       ctx.bottom = bodyTop + emptyBlock(ctx, 22, bodyTop, 300, { fill: '#F1E5D2', stroke: '#C9B79B' }) + 6;
