@@ -578,7 +578,7 @@
     addText(ctx, { x: 22, y: 56, w: 210, lines: [bits.y + '. ' + bits.mm + '. ' + bits.ddp + '  ' + bits.kor], size: 9.5, lh: 14, font: 'mono', color: '#8B7A69' });
     if (ctx.records.length) {
       addText(ctx, { x: 22, y: 68, w: 160, lines: ['CHECK LIST'], size: 8, lh: 11, font: 'mono', color: '#8B7A69', ls: 1.6 });
-      ctx.records.slice(0, 3).forEach(function (r, i) {
+      ctx.records.slice(0, 2).forEach(function (r, i) {
         var cx = 22 + i * 66;
         addBox(ctx, { x: cx, y: 81, w: 62, h: 15, r: 1, fill: 'none', stroke: '#B9A184', sw: 1 });
         addText(ctx, { x: cx + 3, y: 81, w: 56, lines: ['✓ ' + String(r.label || '').slice(0, 4)], size: 8.5, lh: 15, font: 'mono', color: '#6B5745' });
