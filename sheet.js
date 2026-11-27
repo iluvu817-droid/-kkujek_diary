@@ -142,7 +142,7 @@
     else if (theme === 'vintage') buildVintage(ctx);
     else buildDakku(ctx);
 
-    L.H = Math.max(360, Math.ceil(ctx.bottom + 22));
+    L.H = Math.max(320, Math.ceil(ctx.bottom + 20));
     return L;
   }
 
@@ -635,10 +635,13 @@
 
   function recReceipt(ctx, x, y, w) {
     var n = ctx.records.length;
+    var rw = Math.min(w, 226);
+    x = x + Math.round((w - rw) / 2);
+    w = rw;
     var h = 54 + n * 20 + 38;
     var d = receiptPath(w, h);
     var paperFill = ctx.theme === 'mong' ? 'rgba(255,255,255,.82)' : (ctx.theme === 'vintage' ? '#F6ECD9' : '#FBF6EA');
-    addPath(ctx, { x: x, y: y, w: w, h: h, d: d, fill: paperFill, stroke: '#E0D3BA', sw: 1 });
+    addPath(ctx, { x: x, y: y, w: w, h: h, d: d, fill: paperFill, stroke: '#D6C4A6', sw: 1.3 });
     addTape(ctx, { x: x + 14, y: y - 7, w: 44, h: 14, rot: -4, fill: '#CFE3D4', pattern: 'stripe' });
     addText(ctx, { x: x, y: y + 14, w: w, lines: ['TODAY RECEIPT'], size: 9.5, lh: 12, font: 'mono', align: 'center', color: '#6B5B4C', ls: 3 });
     var bits = ctx.bits;
@@ -901,7 +904,7 @@
     if (paper === 'kraft') base = '#F3E7D2';
     ctx2d.fillStyle = base;
     ctx2d.fillRect(0, 0, Wd, Ht);
-    var gridColor = theme === 'draw' ? 'rgba(150,160,180,.22)' : 'rgba(150,160,180,.26)';
+    var gridColor = theme === 'draw' ? 'rgba(150,160,180,.18)' : 'rgba(150,160,180,.20)';
     if (paper === 'grid') {
       ctx2d.strokeStyle = gridColor;
       ctx2d.lineWidth = 1;

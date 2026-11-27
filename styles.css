@@ -98,8 +98,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 /* 종이 패턴 */
 .sheet.paper-grid {
   background-image:
-    linear-gradient(to right, rgba(150, 160, 180, .24) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(150, 160, 180, .24) 1px, transparent 1px);
+    linear-gradient(to right, rgba(150, 160, 180, .20) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(150, 160, 180, .20) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 .sheet.paper-dot {
