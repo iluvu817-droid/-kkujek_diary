@@ -1,5 +1,5 @@
-/* 끄적다꾸 v2 service worker — 앱 껍데기를 캐시해서 오프라인에서도 열린다 */
-const CACHE = 'kkujek-v2';
+/* 끄적다꾸 v3 service worker — 앱 껍데기를 캐시해서 오프라인에서도 열린다 */
+const CACHE = 'kkujek-v3';
 const ASSETS = [
   './',
   './index.html',

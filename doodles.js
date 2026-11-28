@@ -12,7 +12,7 @@
       '" stroke-linecap="round" stroke-linejoin="round">' + inner + '</g>';
   }
 
-  /* ---------------- 손그림 38종 ---------------- */
+  /* ---------------- 손그림 42종 ---------------- */
   var DOODLES = {
     house: {
       label: '집',
@@ -345,6 +345,63 @@
       kw: [],
       svg: S('<path d="M25 8l4.6 12.4L42 25l-12.4 4.6L25 42l-4.6-12.4L8 25l12.4-4.6L25 8z" fill="#F7D06B"/>' +
         '<path d="M46 34l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4 2.4-6z" fill="#CFE0F0"/>')
+    },
+    culture: {
+      label: '문센',
+      kw: ['문센', '문화센터', '키리키', '원데이', '수업', '어린이집', '등원', '하원', '학원'],
+      svg: S('<path d="M25 22c0-6 3-10 7-10s7 4 7 10" stroke-width="2.4"/>' +
+        '<rect x="15" y="21" width="34" height="33" rx="9" fill="#F3C3C3"/>' +
+        '<path d="M15.6 31.5c5 4.5 10.6 6.5 16.4 6.5s11.4-2 16.4-6.5" stroke-width="2.3"/>' +
+        '<rect x="24.5" y="38" width="15" height="9.5" rx="3.5" fill="#FBE28E"/>' +
+        '<circle cx="32" cy="42.8" r="2" fill="#E08A80" stroke="none"/>' +
+        '<path d="M18 51h3M43 51h3" stroke-width="3" stroke-linecap="round"/>')
+    },
+    tree: {
+      label: '트리',
+      kw: ['크리스마스', '성탄', '산타', '트리'],
+      svg: S('<rect x="29" y="49" width="6" height="8" rx="2" fill="#C9A98F"/>' +
+        '<path d="M32 27l17 19H15L32 27z" fill="#B9D8A8"/>' +
+        '<path d="M32 17l13.5 15H18.5L32 17z" fill="#9CC69B"/>' +
+        '<path d="M32 8l9.5 12H22.5L32 8z" fill="#B9D8A8"/>' +
+        '<path d="M32 2l1.8 3.6 3.8.5-2.8 2.7.7 3.8L32 10.8l-3.5 1.8.7-3.8L26.4 6.1l3.8-.5L32 2z" fill="#FBE28E"/>' +
+        '<circle cx="27" cy="26" r="2.2" fill="#F3C3C3" stroke="none"/>' +
+        '<circle cx="38" cy="29.5" r="2.2" fill="#F7D06B" stroke="none"/>' +
+        '<circle cx="30" cy="36" r="2.2" fill="#CFE0F0" stroke="none"/>' +
+        '<circle cx="41" cy="40" r="2.2" fill="#F3C3C3" stroke="none"/>' +
+        '<circle cx="24" cy="42" r="2" fill="#FFFDF6" stroke="none"/>')
+    },
+    balloon: {
+      label: '풍선',
+      kw: ['풍선', '몬스터', '벌룬', '파티'],
+      svg: S('<ellipse cx="23" cy="22" rx="9.5" ry="11" fill="#F3C3C3"/>' +
+        '<path d="M23 33.2l-2.2 3.6h4.4L23 33.2z" fill="#F3C3C3"/>' +
+        '<path d="M23 37c-3 6 3 8 0 14" stroke-width="1.8"/>' +
+        '<ellipse cx="19.3" cy="17.5" rx="2.1" ry="3.3" fill="#FFFDF6" stroke="none" opacity=".8"/>' +
+        '<ellipse cx="42" cy="18" rx="8.5" ry="10" fill="#FBE28E"/>' +
+        '<path d="M42 28.2l-2 3.2h4l-2-3.2z" fill="#FBE28E"/>' +
+        '<path d="M42 31.6c3 6-3 9 0 15" stroke-width="1.8"/>' +
+        '<ellipse cx="39" cy="13.5" rx="1.9" ry="3" fill="#FFFDF6" stroke="none" opacity=".8"/>')
+    },
+    bottle: {
+      label: '분유',
+      kw: ['분유', '젖병', '수유', '이유식', '낮잠', '분유통', '모유'],
+      svg: S('<path d="M27 11c0-5 2-8 5-8s5 3 5 8v3H27v-3z" fill="#F6D9C0"/>' +
+        '<rect x="23" y="13" width="18" height="7" rx="3.5" fill="#F3C3C3"/>' +
+        '<rect x="17" y="20" width="30" height="34" rx="9" fill="#FFFDF6"/>' +
+        '<path d="M17 34h30v11a9 9 0 0 1-9 9H26a9 9 0 0 1-9-9V34z" fill="#FBE7C9"/>' +
+        '<path d="M40 26h5M40 31h5" stroke-width="1.8"/>' +
+        '<path d="M32 47c-3.2-2.1-5.2-3.6-5.2-6.1a2.7 2.7 0 0 1 5.2-1.2 2.7 2.7 0 0 1 5.2 1.2c0 2.5-2 4-5.2 6.1z" fill="#F3C3C3" opacity=".9"/>')
+    },
+    camera: {
+      label: '사진',
+      kw: ['사진', '인생네컷', '카메라', '네컷', '찍', '셀카'],
+      svg: S('<path d="M22 20l3.5-6h13l3.5 6z" fill="#CFE0F0"/>' +
+        '<rect x="44" y="14" width="8" height="6" rx="2.5" fill="#F7D06B"/>' +
+        '<rect x="8" y="20" width="48" height="30" rx="7" fill="#CFE0F0"/>' +
+        '<circle cx="32" cy="35" r="10" fill="#FFFDF6"/>' +
+        '<circle cx="32" cy="35" r="6" fill="#A9C6E0"/>' +
+        '<circle cx="29.4" cy="32.4" r="1.7" fill="#FFFDF6" stroke="none"/>' +
+        '<circle cx="14.5" cy="27" r="2.2" fill="#FFFDF6" stroke="none"/>')
     }
   };
 

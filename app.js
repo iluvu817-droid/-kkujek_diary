@@ -499,10 +499,16 @@
     p.scrollTop = 0;
     return p;
   }
+  var onPanelClose = null;
   function closePanel() {
     $('#panelWrap').classList.remove('on');
     document.body.style.overflow = '';
     $('#panel').innerHTML = '';
+    if (onPanelClose) {
+      var f = onPanelClose;
+      onPanelClose = null;
+      try { f(); } catch (e) { }
+    }
   }
   $('#panelWrap').addEventListener('click', function (e) {
     if (e.target === $('#panelWrap')) closePanel();
@@ -810,6 +816,64 @@
     });
   }
 
+  /* ---------- 오늘 날씨 자동 채우기 (기기 위치 → Open-Meteo) ----------
+     좌표는 기기에서 받아 그때만 쓰고 어디에도 저장하지 않아요.
+     날씨 결과만 1시간 sessionStorage에 두어 매번 위치를 묻지 않게 합니다. */
+  var WX_CACHE = 'kkujek.weather.v1';
+  var WX_LABEL = { sun: '맑음', cloud: '흐림', rain: '비' };
+
+  function wxFromCode(code) {
+    if (code == null || isNaN(code)) return '';
+    code = Number(code);
+    if (code <= 1) return 'sun';                                              // 0~1 맑음
+    if (code === 2 || code === 3 || code === 45 || code === 48) return 'cloud'; // 흐림·안개
+    if (code >= 51 && code <= 67) return 'rain';                              // 이슬비·비
+    if (code >= 71 && code <= 77) return 'cloud';                             // 눈
+    if (code >= 80 && code <= 86) return 'rain';                              // 소나기
+    if (code >= 95) return 'rain';                                            // 뇌우
+    return 'cloud';
+  }
+
+  function readWxCache() {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(WX_CACHE) || 'null');
+      if (c && c.wx && c.t && (Date.now() - c.t) < 3600 * 1000) return c.wx;
+    } catch (e) { }
+    return '';
+  }
+
+  function writeWxCache(wx) {
+    try { sessionStorage.setItem(WX_CACHE, JSON.stringify({ t: Date.now(), wx: wx })); } catch (e) { }
+  }
+
+  function applyWx(wrow, wx) {
+    var btn = $all('.mood-btn', wrow).filter(function (b) { return b.getAttribute('data-wx') === wx; })[0];
+    if (!btn) return false;
+    $all('.mood-btn', wrow).forEach(function (b) { b.classList.toggle('on', b === btn); });
+    return true;
+  }
+
+  function autoWeather(wrow, userPicked) {
+    var cached = readWxCache();
+    if (cached) { applyWx(wrow, cached); return; }
+    if (!navigator.geolocation || !window.fetch) return;
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var c = pos.coords;
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.latitude.toFixed(2) +
+        '&longitude=' + c.longitude.toFixed(2) + '&current=weather_code&timezone=auto';
+      fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var wx = wxFromCode(j && j.current ? j.current.weather_code : null);
+        if (!wx) return;
+        writeWxCache(wx);
+        var box = document.getElementById('wWeather');
+        if (!box || box !== wrow) return;              // 창을 닫었으면 그대로 둔다
+        if (userPicked && userPicked()) return;         // 직접 골랐으면 건드리지 않는다
+        if (applyWx(box, wx)) toast('기기 날씨로 ' + WX_LABEL[wx] + ' 채웠어');
+      }).catch(function () { });
+    }, function () { /* 권한 거부·시간 초과·오프라인은 조용히 무시 */ },
+      { timeout: 8000, maximumAge: 30 * 60 * 1000 });
+  }
+
   /* ---------- 쓰기 ---------- */
   function openWrite() {
     var day = getDay(ui.date);
@@ -825,7 +889,8 @@
       '<div class="write-moods" id="wWeather"></div>' +
       '<textarea class="write-area" id="wArea" placeholder="오늘은 어땠어?&#10;한 줄만 끄적여도 좋아." style="font-family:\'' + themeFont + '\', Gaegu, sans-serif"></textarea>' +
       '<div class="write-tools"><span class="write-count" id="wCount">0자</span>' +
-      '<span class="write-count">줄바꿈으로 끊으면 메모가 나뉘어요</span></div>' +
+      '<button class="mic-btn" id="wMic" type="button" aria-pressed="false">🎤 말로 쓰기</button>' +
+      '<span class="write-count wt-hint">줄바꿈은 메모 구분</span></div>' +
       '<div class="write-sug" id="wSug"></div>' +
       '<div class="write-actions">' +
       '<button class="btn ghost" data-x>취소</button>' +
@@ -844,6 +909,7 @@
     });
 
     var wrow = $('#wWeather');
+    var wTouched = false;
     var wopts = [['', '날씨 그냥'], ['sun', '☀️ 맑음'], ['cloud', '☁️ 흐림'], ['rain', '☂️ 비']];
     wrow.innerHTML = wopts.map(function (w) {
       return '<button class="mood-btn' + ((day.weather || '') === w[0] ? ' on' : '') + '" data-wx="' + w[0] + '">' + w[1] + '</button>';
@@ -851,24 +917,141 @@
     wrow.addEventListener('click', function (e) {
       var b = e.target.closest('[data-wx]');
       if (!b) return;
+      wTouched = true;
       $all('.mood-btn', wrow).forEach(function (c) { c.classList.toggle('on', c === b); });
     });
 
-    var sugWords = ['커피', '버스', '자전거', '화분', '알람', '빨래', '청소', '찌개', '김밥', '와인', '약', '동전', '등산', '쿠키', '운동', '아기'];
-    var sug = $('#wSug');
-    sug.innerHTML = sugWords.map(function (w) {
-      var ids = K.match(w, 1);
-      return '<button class="sug" data-w="' + w + '">' + (ids[0] ? K.svg(ids[0], 16) : '') + w + '</button>';
-    }).join('');
+    // 오늘 일기이고 아직 날씨를 안 골랐으면 기기 위치의 지금 날씨를 조용히 채워 둔다
+    if (ui.date === todayKey() && !day.weather) autoWeather(wrow, function () { return wTouched; });
 
+    var sugWords = [
+      ['커피', 'coffee'], ['문센', 'culture'], ['트리', 'tree'], ['풍선', 'balloon'],
+      ['사진', 'camera'], ['분유', 'bottle'], ['아기', 'baby'], ['버스', 'bus'],
+      ['자전거', 'bike'], ['화분', 'plant'], ['알람', 'alarm'], ['빨래', 'laundry'],
+      ['청소', 'broom'], ['찌개', 'pot'], ['김밥', 'kimbap'], ['와인', 'wine'],
+      ['약', 'pill'], ['동전', 'coin'], ['등산', 'mountain'], ['쿠키', 'cookie'],
+      ['운동', 'dumbbell'], ['러닝', 'running'], ['노트북', 'laptop'], ['책', 'book']
+    ];
+    var sug = $('#wSug');
     var area = $('#wArea');
     area.value = day.body || '';
+
+    /* 글에 들어간 낱말로 지금 잡히는 손그림을 #wSug 맨 앞에 노란 강조로 바로 보여준다 */
+    var lastSig = null;
+    function paintSug() {
+      var hit = K.match(area.value, 6);
+      var sig = hit.join(',');
+      var keep = sug.scrollLeft;
+      var rest = sugWords.filter(function (w) { return hit.indexOf(w[1]) === -1; });
+      sug.innerHTML =
+        (hit.length ? '<span class="sug-lead">지금 붙는 그림</span>' : '') +
+        hit.map(function (id) {
+          return '<button class="sug on" data-hit="' + id + '" aria-pressed="true">' +
+            '<b class="sug-ck" aria-hidden="true">✓</b>' + K.svg(id, 16) + K.DOODLES[id].label + '</button>';
+        }).join('') +
+        rest.map(function (w) {
+          return '<button class="sug" data-w="' + w[0] + '">' + K.svg(w[1], 16) + w[0] + '</button>';
+        }).join('');
+      sug.classList.toggle('has-hit', hit.length > 0);
+      sug.scrollLeft = sig === lastSig ? keep : 0;
+      lastSig = sig;
+    }
+
     var count = $('#wCount');
     function upd() { count.textContent = area.value.replace(/\s/g, '').length + '자'; }
-    area.addEventListener('input', upd);
+    area.addEventListener('input', function () { upd(); paintSug(); });
     upd();
+    paintSug();
+
+    /* ---------- 말로 쓰기 (Web Speech API) ---------- */
+    var micBtn = $('#wMic');
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = null, listening = false;
+    function micIdle(text) {
+      listening = false;
+      if (micBtn) {
+        micBtn.classList.remove('on');
+        micBtn.setAttribute('aria-pressed', 'false');
+        micBtn.textContent = '🎤 말로 쓰기';
+      }
+      if (text) toast(text);
+    }
+    function stopMic() {
+      if (rec) { try { rec.stop(); } catch (e) { } }
+      micIdle();
+    }
+    onPanelClose = stopMic;   /* 창을 닫으면 마이크도 바로 끈다 */
+
+    micBtn.addEventListener('click', function () {
+      if (listening) { stopMic(); return; }
+      if (!SR) {
+        toast('이 브라우저에서는 키보드 마이크 버튼을 눌러 말씀해 주세요');
+        return;
+      }
+      try { rec = new SR(); } catch (e) {
+        toast('이 브라우저에서는 키보드 마이크 버튼을 눌러 말씀해 주세요');
+        return;
+      }
+      rec.lang = 'ko-KR';
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      var base = '', finals = '';
+
+      rec.onstart = function () {
+        listening = true;
+        base = area.value;
+        finals = '';
+        micBtn.classList.add('on');
+        micBtn.setAttribute('aria-pressed', 'true');
+        micBtn.textContent = '🔴 듣는 중…';
+      };
+      rec.onresult = function (e) {
+        var interim = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var txt = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finals += ' ' + txt;
+          else interim += txt;
+        }
+        var head = base && !/\s$/.test(base) ? base + ' ' : base;
+        area.value = (head + finals + interim).replace(/^\s+/, '');
+        upd();
+        paintSug();   /* 말하는 순간에도 손그림이 바로 잡힌다 */
+      };
+      rec.onerror = function (e) {
+        var code = e && e.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') micIdle('마이크를 허용하면 말로 쓸 수 있어요');
+        else if (code === 'no-speech') micIdle('잘 안 들렸어. 다시 눌러 말해줄래?');
+        else if (code === 'aborted') micIdle();
+        else micIdle('이 브라우저에서는 키보드 마이크 버튼을 눌러 말씀해 주세요');
+        rec = null;
+      };
+      rec.onend = function () {
+        micIdle();
+        rec = null;
+        try {
+          area.focus();
+          var len = area.value.length;
+          area.setSelectionRange(len, len);
+        } catch (e) { }
+      };
+      try { rec.start(); } catch (e) {
+        micIdle('이 브라우저에서는 키보드 마이크 버튼을 눌러 말씀해 주세요');
+        rec = null;
+      }
+    });
 
     sug.addEventListener('click', function (e) {
+      var hitBtn = e.target.closest('[data-hit]');
+      if (hitBtn) {
+        // 이미 글에서 잡힌 손그림 — 단어를 또 넣지 않고 지금 붙어 있는 상태만 다시 보여줘요
+        var hid = hitBtn.getAttribute('data-hit');
+        hitBtn.classList.remove('pop');
+        void hitBtn.offsetWidth;
+        hitBtn.classList.add('pop');
+        toast(K.DOODLES[hid].label + ' 손그림이 붙어 있어');
+        return;
+      }
       var b = e.target.closest('[data-w]');
       if (!b) return;
       var w = b.getAttribute('data-w');
@@ -880,6 +1063,7 @@
       var np = (before + add).length;
       area.setSelectionRange(np, np);
       upd();
+      paintSug();
     });
 
     setTimeout(function () {
@@ -992,10 +1176,10 @@
       setTimeout(function () {
         openPanel(panelHead('끄적다꾸 사용법') +
           '<div class="menu-list">' +
-          '<div class="menu-item"><span class="mi-ic">✏️</span><span><span class="mi-t">쓰기</span><div class="mi-s">일기 본문을 쓰고 기분을 골라요. 완료를 누르면 한 장이 돼요.</div></span></div>' +
+          '<div class="menu-item"><span class="mi-ic">✏️</span><span><span class="mi-t">쓰기</span><div class="mi-s">일기 본문을 쓰고 기분을 골라요. 🎤 말로 쓰기로 말해서 채울 수도 있어요. 완료를 누르면 한 장이 돼요.</div></span></div>' +
           '<div class="menu-item"><span class="mi-ic">✨</span><span><span class="mi-t">느낌</span><div class="mi-s">다꾸·그림일기·매거진·몽글·빈티지 다섯 가지. 얼마나 장식할지도 고를 수 있어요.</div></span></div>' +
           '<div class="menu-item"><span class="mi-ic">🧾</span><span><span class="mi-t">오늘 기록</span><div class="mi-s">버튼을 누르면 지금 시각과 함께 쌓여요. 모양은 영수증·가로 줄기·세로 줄기·메모 목록.</div></span></div>' +
-          '<div class="menu-item"><span class="mi-ic">🎨</span><span><span class="mi-t">자동그림</span><div class="mi-s">글 속 낱말(커피, 버스, 화분…)을 읽고 손그림이 붙어요.</div></span></div>' +
+          '<div class="menu-item"><span class="mi-ic">🎨</span><span><span class="mi-t">자동그림</span><div class="mi-s">글 속 낱말(커피, 문센, 트리…)을 치는 순간 손그림이 붙어요. 지금 붙는 그림은 노란 칩으로 먼저 보여줘요.</div></span></div>' +
           '</div>');
       }, 90);
     });

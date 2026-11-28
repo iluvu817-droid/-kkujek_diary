@@ -423,15 +423,49 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
   background-attachment: local; padding: 0 2px; outline: none;
 }
 .write-area::placeholder { color: #C4B6A2; }
-.write-tools { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.write-tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .write-count { font-family: var(--f-ui); font-size: 10.5px; color: var(--faint); }
+.wt-hint { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .write-sug { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
 .write-sug::-webkit-scrollbar { display: none; }
 .sug {
   flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 16px; background: #F7EFDD;
+  border: 1.4px solid transparent;
   font-size: 12.5px; color: #7E6E5E; display: inline-flex; align-items: center; gap: 4px;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
 }
 .sug svg { width: 16px; height: 16px; }
+/* 실시간 키워드로 지금 잡힌 손그림 */
+.sug.on {
+  background: #FCE9A6; border-color: #E5B93F; color: #6B531F; font-weight: 700;
+  box-shadow: 0 2px 0 -1px rgba(197, 158, 43, .45), inset 0 0 0 1px #FFF6D6;
+}
+.sug.on .sug-ck { font-size: 10.5px; line-height: 1; color: #A57C0F; font-weight: 800; }
+.sug.pop { animation: sugPop .42s ease; }
+@keyframes sugPop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.sug-lead {
+  flex: 0 0 auto; align-self: center; font-family: var(--f-ui); font-size: 10.5px;
+  color: #B08D3E; letter-spacing: .01em; padding-right: 1px; white-space: nowrap;
+}
+/* 말로 쓰기 */
+.mic-btn {
+  flex: 0 0 auto; height: 26px; padding: 0 11px; border-radius: 13px;
+  background: #FFFDF7; border: 1.2px solid #E3D6BE; color: #7E6E5E;
+  font-family: var(--f-ui); font-size: 11px; display: inline-flex; align-items: center; gap: 3px;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.mic-btn.on {
+  background: #FBE1E1; border-color: #E08A80; color: #B34A45; font-weight: 700;
+  animation: micPulse 1.3s ease-in-out infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 138, 128, .38); }
+  55% { box-shadow: 0 0 0 6px rgba(224, 138, 128, 0); }
+}
 .write-actions { display: flex; gap: 8px; margin-top: 12px; }
 
 /* 공유 패널 */

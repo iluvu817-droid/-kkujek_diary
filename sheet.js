@@ -335,16 +335,32 @@
       if (!ids.length && ctx.day.autoDraw !== false) ids = ['star', 'heart'];
       var pool = ids.concat(KD.ORDER);
       var span = Math.max(70, bodyBottom - bodyTop - 12);
+      var leftLow = 0;
+      var placed = [];
       for (var n = 0; n < want; n++) {
         var id = pool[n % pool.length];
         var size = 36 + Math.floor(rnd() * 14);
         var side = n % 2 === 0 ? 'L' : 'R';
         var yy = bodyTop + 8 + span * (n + 0.5) / want + (rnd() * 14 - 7);
-        if (side === 'R' && avatarRect && yy + size > avatarRect.y - 6) {
-          yy = Math.max(bodyTop + 2, avatarRect.y - size - 12);
-          if (yy < bodyTop + 2) side = 'L';
+        // 오른쪽 자리가 인물 카드와 겹치면 왼쪽 아래에 차곡차곡 놓는다
+        if (side === 'R' && avatarRect) {
+          var pad = 6;
+          var clashes = !(yy + size + pad <= avatarRect.y || yy >= avatarRect.y + avatarRect.h + pad);
+          if (clashes) {
+            side = 'L';
+            leftLow++;
+            yy = bodyTop + 14 + (size + 12) * leftLow;
+          }
         }
         var xx = side === 'L' ? (5 + rnd() * 6) : (302 + rnd() * 4);
+        // 먼저 놓은 그림과 겹치면 아래로 비켜서 놓는다
+        for (var guard = 0; guard < 12 && placed.some(function (r) {
+          return xx < r.x + r.w && xx + size > r.x && yy < r.y + r.h && yy + size > r.y;
+        }); guard++) {
+          yy += Math.round(size * 0.55);
+          if (side === 'R') { side = 'L'; xx = 5 + rnd() * 6; }
+        }
+        placed.push({ x: xx, y: yy, w: size, h: size });
         addDoodle(ctx, id, xx, yy, size, rnd() * 24 - 12, 1);
       }
       if (dense === 'rich') {
